@@ -6,7 +6,6 @@
 #include "lingodb/compiler/frontend/ast/bound/bound_extend_node.h"
 #include "lingodb/compiler/frontend/ast/bound/bound_groupby.h"
 #include "lingodb/compiler/frontend/ast/bound/bound_insert_node.h"
-#include "lingodb/compiler/frontend/ast/bound/bound_pipe_operator.h"
 #include "lingodb/compiler/frontend/ast/bound/bound_query_node.h"
 #include "lingodb/compiler/frontend/ast/bound/bound_tableref.h"
 #include "lingodb/compiler/frontend/ast/bound/bound_target_list.h"
