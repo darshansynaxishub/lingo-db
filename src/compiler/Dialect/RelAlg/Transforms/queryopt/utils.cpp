@@ -5,23 +5,6 @@
 #include <unordered_set>
 
 namespace {
-std::string printPlanOp(Operator op) {
-   static size_t nodeid = 0;
-   std::string opstr;
-   llvm::raw_string_ostream strstream(opstr);
-   if (op) {
-      op.print(strstream);
-   } else {
-      strstream << "crossproduct";
-   }
-
-   std::string nodename = "n" + std::to_string(nodeid++);
-   std::string nodelabel = strstream.str();
-   std::stringstream sstream;
-   sstream << std::quoted(nodelabel);
-   llvm::dbgs() << " node [label=" << sstream.str() << "] " << nodename << ";\n";
-   return nodename;
-}
 void fix(Operator tree) {
    for (auto child : tree.getChildren()) {
       mlir::Operation* moveBefore = tree.getOperation();
@@ -36,39 +19,6 @@ void fix(Operator tree) {
 }
 } // namespace
 namespace lingodb::compiler::dialect::relalg {
-
-std::string Plan::dumpNode() {
-   std::string firstNodeName;
-   std::string lastNodeName;
-   for (auto op : additionalOps) {
-      std::string nodename = printPlanOp(op);
-      if (!lastNodeName.empty()) {
-         llvm::dbgs() << lastNodeName << " -> " << nodename << ";\n";
-      }
-      lastNodeName = nodename;
-      if (firstNodeName.empty()) {
-         firstNodeName = nodename;
-      }
-   }
-   std::string nodename = printPlanOp(op);
-   if (!lastNodeName.empty()) {
-      llvm::dbgs() << lastNodeName << " -> " << nodename << ";\n";
-   }
-   if (firstNodeName.empty()) {
-      firstNodeName = nodename;
-   }
-   for (auto subplan : subplans) {
-      std::string subnode = subplan->dumpNode();
-      llvm::dbgs() << nodename << " -> " << subnode << ";\n";
-   }
-   return firstNodeName;
-}
-
-void Plan::dump() {
-   llvm::dbgs() << "digraph{\n";
-   dumpNode();
-   llvm::dbgs() << "}\n";
-}
 
 Operator Plan::realizePlan() {
    Operator tree = realizePlanRec();

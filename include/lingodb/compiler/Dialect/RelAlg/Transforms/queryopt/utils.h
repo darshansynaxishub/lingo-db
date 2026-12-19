@@ -7,7 +7,6 @@
 #include <llvm/ADT/SmallBitVector.h>
 #include <llvm/ADT/TypeSwitch.h>
 #include <cstddef>
-#include <iomanip>
 #include <iterator>
 #include <lingodb/compiler/Dialect/RelAlg/IR/RelAlgOps.h>
 namespace lingodb::compiler::dialect::relalg {
@@ -157,7 +156,6 @@ class Plan {
    double cost;
    double rows;
    std::string description;
-   std::string dumpNode();
    Operator realizePlanRec();
 
    public:
@@ -167,7 +165,6 @@ class Plan {
       }
    }
    Operator realizePlan();
-   void dump();
    double getCost() const;
    double getRows() const {
       return rows;
