@@ -5,7 +5,6 @@
 #include <optional>
 #include <unordered_set>
 
-#include "ConcurrentMap.h"
 #include "Session.h"
 #include <lingodb/scheduler/Scheduler.h>
 #ifdef USE_CPYTHON_WASM_RUNTIME
