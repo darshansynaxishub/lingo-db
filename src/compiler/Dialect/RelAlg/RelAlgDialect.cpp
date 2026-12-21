@@ -76,51 +76,6 @@ struct ArithCmpICmpInterface
       return cmpOp.getRhs();
    }
 };
-struct ArithCmpFCmpInterface
-   : public CmpOpInterface::ExternalModel<ArithCmpFCmpInterface, mlir::arith::CmpFOp> {
-   // No need to define `exampleInterfaceHook` that has a default implementation
-   // in `ExternalModel`. But it can be overridden if desired.
-   bool isEqualityPred(mlir::Operation* op, bool nullsAreEqual) const {
-      auto cmpOp = mlir::cast<mlir::arith::CmpFOp>(op);
-      return cmpOp.getPredicate() == mlir::arith::CmpFPredicate::OEQ || cmpOp.getPredicate() == mlir::arith::CmpFPredicate::UEQ;
-   }
-   bool isUnequalityPred(mlir::Operation* op) const {
-      auto cmpOp = mlir::cast<mlir::arith::CmpFOp>(op);
-      return cmpOp.getPredicate() == mlir::arith::CmpFPredicate::ONE || cmpOp.getPredicate() == mlir::arith::CmpFPredicate::UNE;
-   }
-   bool isLessPred(mlir::Operation* op, bool eq) const {
-      auto cmpOp = mlir::cast<mlir::arith::CmpFOp>(op);
-      switch (cmpOp.getPredicate()) {
-         case mlir::arith::CmpFPredicate::ULE:
-         case mlir::arith::CmpFPredicate::OLE:
-            return eq;
-         case mlir::arith::CmpFPredicate::ULT:
-         case mlir::arith::CmpFPredicate::OLT:
-            return !eq;
-         default: return false;
-      }
-   }
-   bool isGreaterPred(mlir::Operation* op, bool eq) const {
-      auto cmpOp = mlir::cast<mlir::arith::CmpFOp>(op);
-      switch (cmpOp.getPredicate()) {
-         case mlir::arith::CmpFPredicate::UGE:
-         case mlir::arith::CmpFPredicate::OGE:
-            return eq;
-         case mlir::arith::CmpFPredicate::UGT:
-         case mlir::arith::CmpFPredicate::OGT:
-            return !eq;
-         default: return false;
-      }
-   }
-   mlir::Value getLeft(mlir::Operation* op) const {
-      auto cmpOp = mlir::cast<mlir::arith::CmpFOp>(op);
-      return cmpOp.getLhs();
-   }
-   mlir::Value getRight(mlir::Operation* op) const {
-      auto cmpOp = mlir::cast<mlir::arith::CmpFOp>(op);
-      return cmpOp.getRhs();
-   }
-};
 #define GET_ATTRDEF_CLASSES
 #include "lingodb/compiler/Dialect/RelAlg/IR/RelAlgOpsAttributes.cpp.inc"
 void RelAlgDialect::initialize() {
