@@ -26,13 +26,9 @@ template <class T>
 std::optional<T> parseSetting(const std::string& value);
 
 template <>
-std::optional<int64_t> parseSetting<int64_t>(const std::string& value);
-template <>
 std::optional<std::string> parseSetting<std::string>(const std::string& value);
 template <>
 std::optional<bool> parseSetting<bool>(const std::string& value);
-template <>
-std::optional<double> parseSetting<double>(const std::string& value);
 
 template <class T>
 class GlobalSetting : public Setting {

@@ -6,15 +6,6 @@
 namespace utility = lingodb::utility;
 
 template <>
-std::optional<int64_t> utility::parseSetting<int64_t>(const std::string& value) {
-   size_t charactersParsed;
-   int64_t res = std::stoll(value, &charactersParsed);
-   if (charactersParsed != value.size()) {
-      return std::nullopt;
-   }
-   return res;
-}
-template <>
 std::optional<std::string> utility::parseSetting<std::string>(const std::string& value) {
    return value;
 }
@@ -38,15 +29,6 @@ std::optional<bool> utility::parseSetting<bool>(const std::string& value) {
          return std::nullopt;
       }
    }
-}
-template <>
-std::optional<double> utility::parseSetting<double>(const std::string& value) {
-   size_t charactersParsed;
-   double res = std::stod(value, &charactersParsed);
-   if (charactersParsed != value.size()) {
-      return std::nullopt;
-   }
-   return res;
 }
 struct RegisteredSettings {
    std::mutex mutex;
