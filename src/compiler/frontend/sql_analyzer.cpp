@@ -897,55 +897,6 @@ std::shared_ptr<ast::CreateNode> SQLQueryAnalyzer::analyzeCreateNode(std::shared
 }
 
 std::shared_ptr<ast::CreateNode> SQLQueryAnalyzer::analyzeFunctionCreate(std::shared_ptr<ast::CreateNode> createNode, std::shared_ptr<ast::CreateFunctionInfo> createFunctionInfo, std::shared_ptr<SQLContext> context, ResolverScope& resolverScope) {
-   auto logicalTypeToCTypeString = [createNode](ast::LogicalTypeWithMods& type) -> std::string {
-      switch (type.logicalTypeId) {
-         case catalog::LogicalTypeId::INT: {
-            if (type.typeModifiers.size() == 1) {
-               auto typeModifier = type.typeModifiers[0];
-               if (typeModifier->type != ast::ConstantType::UINT) {
-                  throw std::runtime_error("Invalid Typemodfiers for type: int");
-               }
-               auto size = std::reinterpret_pointer_cast<ast::UnsignedIntValue>(typeModifier)->iVal;
-               if (size >= 8) {
-                  return "int64_t";
-               }
-            }
-            return "int32_t";
-         }
-         case catalog::LogicalTypeId::CHAR: {
-            if (type.typeModifiers.empty()) {
-               return "char";
-            }
-            size_t l = std::reinterpret_pointer_cast<ast::UnsignedIntValue>(type.typeModifiers[0])->iVal;
-            if (l > 1) {
-               error("Chars with length>1 are not supported", createNode->loc);
-            } else {
-               return "char";
-            }
-            break;
-         }
-         case catalog::LogicalTypeId::STRING: {
-            error("Chars with length>1 are not supported", createNode->loc);
-         }
-         case catalog::LogicalTypeId::FLOAT: {
-            if (type.typeModifiers.size() >= 1) {
-               auto sizeValue = type.typeModifiers.at(0);
-               if (sizeValue->type == ast::ConstantType::UINT) {
-                  auto size = std::reinterpret_pointer_cast<ast::UnsignedIntValue>(sizeValue)->iVal;
-                  if (size <= 2) {
-                     return "float";
-                  }
-               }
-            }
-            return "double";
-         }
-         case catalog::LogicalTypeId::BOOLEAN: {
-            return "bool";
-         }
-
-         default: error("return type for c-udf not implemented", createNode->loc);
-      }
-   };
    std::string language = "unknown";
    std::string code = "";
    for (auto [optionName, optionValue] : createFunctionInfo->options) {
