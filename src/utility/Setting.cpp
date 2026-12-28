@@ -6,15 +6,6 @@
 namespace utility = lingodb::utility;
 
 template <>
-std::optional<int64_t> utility::parseSetting<int64_t>(const std::string& value) {
-   size_t charactersParsed;
-   int64_t res = std::stoll(value, &charactersParsed);
-   if (charactersParsed != value.size()) {
-      return std::nullopt;
-   }
-   return res;
-}
-template <>
 std::optional<std::string> utility::parseSetting<std::string>(const std::string& value) {
    return value;
 }
@@ -38,15 +29,6 @@ std::optional<bool> utility::parseSetting<bool>(const std::string& value) {
          return std::nullopt;
       }
    }
-}
-template <>
-std::optional<double> utility::parseSetting<double>(const std::string& value) {
-   size_t charactersParsed;
-   double res = std::stod(value, &charactersParsed);
-   if (charactersParsed != value.size()) {
-      return std::nullopt;
-   }
-   return res;
 }
 struct RegisteredSettings {
    std::mutex mutex;
@@ -75,14 +57,4 @@ void utility::Setting::unregisterSetting() {
 }
 void utility::Setting::error(std::string message) {
    throw std::runtime_error(message);
-}
-
-void utility::setSetting(std::string key, std::string value) {
-   auto& settings = getRegisteredSettings();
-   std::lock_guard<std::mutex> lock(settings.mutex);
-   auto it = settings.settings.find(key);
-   if (it == settings.settings.end()) {
-      throw std::runtime_error("Setting with key " + key + " does not exist");
-   }
-   it->second->setValue(value);
 }
